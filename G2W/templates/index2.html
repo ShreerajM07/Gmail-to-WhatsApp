@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G2W — Inbox</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --surface2: #16161f;
+      --border: rgba(255,255,255,0.07);
+      --border2: rgba(255,255,255,0.12);
+      --text: #e4e4f0;
+      --muted: rgba(255,255,255,0.4);
+      --accent: #6366f1;
+      --accent2: #8b5cf6;
+      --green: #10b981;
+      --red: #ef4444;
+      --sidebar-w: 240px;
+    }
+
+    html, body { height: 100%; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); display: flex; flex-direction: column; overflow: hidden; }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      height: 60px; background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; padding: 0 20px; gap: 16px; flex-shrink: 0; z-index: 50;
+    }
+    .logo { display: flex; align-items: center; gap: 8px; text-decoration: none; min-width: 180px; }
+    .logo-icon { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: flex; align-items: center; justify-content: center; font-size: 15px; }
+    .logo-text { font-size: 16px; font-weight: 700; color: #fff; }
+    .logo-text span { color: var(--accent); }
+
+    .search-bar {
+      flex: 1; max-width: 560px;
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+      border-radius: 10px; display: flex; align-items: center; gap: 10px; padding: 0 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-bar:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(99,102,241,0.1); }
+    .search-bar input { flex: 1; background: none; border: none; outline: none; color: var(--text); font-size: 14px; padding: 10px 0; font-family: 'Inter', sans-serif; }
+    .search-bar input::placeholder { color: var(--muted); }
+    .search-icon { color: var(--muted); flex-shrink: 0; }
+
+    .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    .avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      box-shadow: 0 0 0 2px rgba(99,102,241,0.3);
+    }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border);
+      background: transparent; color: var(--muted); display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: background 0.15s, color 0.15s; text-decoration: none;
+    }
+    .icon-btn:hover { background: rgba(255,255,255,0.06); color: var(--text); }
+
+    /* ── LAYOUT ── */
+    .layout { display: flex; flex: 1; overflow: hidden; }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: var(--sidebar-w); background: var(--surface); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; padding: 16px 12px; gap: 4px; overflow-y: auto; flex-shrink: 0;
+    }
+
+    .compose-btn {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 16px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff; font-size: 14px; font-weight: 600;
+      text-decoration: none; margin-bottom: 12px;
+      box-shadow: 0 4px 16px rgba(99,102,241,0.35);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .compose-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(99,102,241,0.45); }
+
+    .nav-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; padding: 12px 8px 6px; }
+
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: 10px; cursor: pointer;
+      color: var(--muted); font-size: 14px; text-decoration: none;
+      transition: background 0.15s, color 0.15s; position: relative;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.05); color: var(--text); }
+    .nav-item.active { background: rgba(99,102,241,0.15); color: var(--accent); }
+    .nav-item.active svg { color: var(--accent); }
+    .badge {
+      margin-left: auto; font-size: 11px; font-weight: 600;
+      background: var(--accent); color: #fff;
+      padding: 2px 7px; border-radius: 100px; min-width: 20px; text-align: center;
+    }
+
+    .sidebar-sep { height: 1px; background: var(--border); margin: 10px 0; }
+    .sidebar-spacer { flex: 1; }
+    .logout-item:hover { color: var(--red); background: rgba(239,68,68,0.08); }
+
+    .whatsapp-btn {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(37,211,102,0.25);
+      background: rgba(37,211,102,0.06); color: #25d366;
+      font-size: 13px; font-weight: 500; cursor: pointer;
+      transition: background 0.15s, box-shadow 0.15s;
+    }
+    .whatsapp-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .whatsapp-btn:not(:disabled):hover { background: rgba(37,211,102,0.12); box-shadow: 0 0 12px rgba(37,211,102,0.15); }
+
+    /* ── MAIN ── */
+    .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+    .toolbar {
+      height: 48px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; padding: 0 20px; gap: 8px;
+    }
+    .toolbar-btn {
+      height: 30px; padding: 0 10px; border-radius: 6px;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      color: var(--muted); font-size: 12px; cursor: pointer;
+      display: flex; align-items: center; gap: 6px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .toolbar-btn:hover { background: rgba(255,255,255,0.08); color: var(--text); }
+    .toolbar-right { margin-left: auto; font-size: 12px; color: var(--muted); }
+
+    .email-list { flex: 1; overflow-y: auto; }
+    .email-list::-webkit-scrollbar { width: 4px; }
+    .email-list::-webkit-scrollbar-track { background: transparent; }
+    .email-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+
+    .empty-state {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      height: 100%; gap: 16px; color: var(--muted);
+    }
+    .empty-icon { font-size: 48px; opacity: 0.3; }
+    .empty-state p { font-size: 15px; }
+    .empty-state small { font-size: 13px; opacity: 0.6; }
+
+    /* Email row */
+    .email-row {
+      display: flex; align-items: stretch; border-bottom: 1px solid var(--border);
+      cursor: pointer; transition: background 0.15s;
+      position: relative; overflow: hidden;
+    }
+    .email-row::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+      background: var(--accent); transform: scaleY(0); transition: transform 0.2s; border-radius: 0 2px 2px 0;
+    }
+    .email-row:hover { background: rgba(255,255,255,0.03); }
+    .email-row.selected { background: rgba(99,102,241,0.08); }
+    .email-row.selected::before { transform: scaleY(1); }
+
+    .email-row-inner { padding: 14px 20px; flex: 1; min-width: 0; }
+    .email-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+    .sender-avatar {
+      width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; color: #fff;
+    }
+    .sender-name { font-size: 13px; font-weight: 600; color: var(--text); }
+    .email-time { margin-left: auto; font-size: 11px; color: var(--muted); flex-shrink: 0; }
+    .email-subject { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .email-preview { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Expanded body */
+    .email-body-panel {
+      display: none; padding: 16px 20px 20px;
+      background: rgba(99,102,241,0.04); border-top: 1px solid var(--border);
+    }
+    .email-body-panel.open { display: block; animation: expand 0.2s ease; }
+    @keyframes expand { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .email-body-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 10px; }
+    .email-body-subject { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+    .email-body-text {
+      font-size: 13px; color: var(--text); line-height: 1.7;
+      white-space: pre-wrap; word-break: break-word;
+      background: rgba(0,0,0,0.2); border-radius: 10px; padding: 14px;
+      border: 1px solid var(--border); max-height: 300px; overflow-y: auto;
+    }
+
+    /* Avatar colors */
+    .av0 { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
+    .av1 { background: linear-gradient(135deg, #ec4899, #f43f5e); }
+    .av2 { background: linear-gradient(135deg, #10b981, #059669); }
+    .av3 { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .av4 { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+  </style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <a class="logo" href="/home">
+    <div class="logo-icon">✉</div>
+    <div class="logo-text">G<span>2W</span></div>
+  </a>
+  <div class="search-bar">
+    <svg class="search-icon" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+    <input type="text" id="searchInput" placeholder="Search in mail…" oninput="filterEmails()" />
+  </div>
+  <div class="topbar-right">
+    <a href="/logout" class="icon-btn" title="Log out">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 5v1a3 3 0 01-3 3H6a3 3 0 01-3-3V6a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+    </a>
+    <div class="avatar" title="Account">U</div>
+  </div>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <a href="/send" class="compose-btn">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+      Compose
+    </a>
+
+    <div class="nav-label">Mailbox</div>
+    <a href="/home" class="nav-item active">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>
+      Inbox
+      {% if emails %}<span class="badge">{{ emails|length }}</span>{% endif %}
+    </a>
+
+    <div class="sidebar-sep"></div>
+    <div class="nav-label">Actions</div>
+    <button id="shareButton" class="whatsapp-btn" disabled onclick="shareWhatsApp()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Share on WhatsApp
+    </button>
+
+    <div class="sidebar-spacer"></div>
+    <a href="/logout" class="nav-item logout-item">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 5v1a3 3 0 01-3 3H6a3 3 0 01-3-3V6a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      Log out
+    </a>
+  </aside>
+
+  <!-- EMAIL LIST -->
+  <main class="main">
+    <div class="toolbar">
+      <button class="toolbar-btn">
+        <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        <a href="/home" style="color:inherit;text-decoration:none;">Refresh</a>
+      </button>
+      <div class="toolbar-right">Showing {{ emails|length }} email(s)</div>
+    </div>
+
+    <div class="email-list" id="emailList">
+      {% if not emails %}
+      <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <p>Your inbox is empty</p>
+        <small>Or couldn't connect to Gmail — check your credentials.</small>
+      </div>
+      {% else %}
+      {% for email in emails %}
+      <div class="email-row" id="email-{{ loop.index }}"
+           data-message="{{ email.full_body | escape }}"
+           data-sender="{{ email.from | escape }}"
+           data-subject="{{ email.subject | escape }}"
+           onclick="selectEmail(this)">
+        <div class="email-row-inner">
+          <div class="email-meta">
+            <div class="sender-avatar av{{ loop.index0 % 5 }}">{{ email.from[0] | upper if email.from else '?' }}</div>
+            <span class="sender-name">{{ email.from }}</span>
+            <span class="email-time">{{ email.time }}</span>
+          </div>
+          <div class="email-subject">{{ email.subject }}</div>
+          <div class="email-preview">{{ email.body }}</div>
+        </div>
+        <div class="email-body-panel">
+          <div class="email-body-subject">{{ email.subject }}</div>
+          <div class="email-body-text">{{ email.full_body }}</div>
+        </div>
+      </div>
+      {% endfor %}
+      {% endif %}
+    </div>
+  </main>
+
+</div>
+
+<script>
+  let selectedRow = null;
+
+  function selectEmail(row) {
+    const wasSelected = row.classList.contains('selected');
+
+    if (selectedRow && selectedRow !== row) {
+      selectedRow.classList.remove('selected');
+      selectedRow.querySelector('.email-body-panel').classList.remove('open');
+    }
+
+    if (wasSelected) {
+      row.classList.remove('selected');
+      row.querySelector('.email-body-panel').classList.remove('open');
+      selectedRow = null;
+      document.getElementById('shareButton').disabled = true;
+    } else {
+      row.classList.add('selected');
+      row.querySelector('.email-body-panel').classList.add('open');
+      selectedRow = row;
+      document.getElementById('shareButton').disabled = false;
+    }
+  }
+
+  function shareWhatsApp() {
+    if (!selectedRow) return;
+    const sender  = selectedRow.dataset.sender;
+    const subject = selectedRow.dataset.subject;
+    const body    = selectedRow.dataset.message;
+    const text    = `From: ${sender}\nSubject: ${subject}\n\n${body}`;
+    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+  }
+
+  function filterEmails() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    document.querySelectorAll('.email-row').forEach(row => {
+      const text = (row.dataset.sender + row.dataset.subject + row.dataset.message).toLowerCase();
+      row.style.display = text.includes(q) ? '' : 'none';
+    });
+  }
+
+</script>
+</body>
+</html>

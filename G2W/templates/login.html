@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G2W — Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      background: #0a0a0f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Animated background orbs */
+    .bg {
+      position: fixed; inset: 0; z-index: 0;
+      background: radial-gradient(ellipse at 20% 50%, rgba(99,102,241,0.15) 0%, transparent 60%),
+                  radial-gradient(ellipse at 80% 20%, rgba(236,72,153,0.12) 0%, transparent 50%),
+                  radial-gradient(ellipse at 60% 80%, rgba(16,185,129,0.08) 0%, transparent 50%),
+                  #0a0a0f;
+    }
+    .orb {
+      position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.4;
+      animation: float 8s ease-in-out infinite;
+    }
+    .orb1 { width: 400px; height: 400px; background: #6366f1; top: -100px; left: -100px; animation-delay: 0s; }
+    .orb2 { width: 300px; height: 300px; background: #ec4899; bottom: -80px; right: -80px; animation-delay: -3s; }
+    .orb3 { width: 250px; height: 250px; background: #10b981; top: 50%; left: 60%; animation-delay: -5s; }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33%       { transform: translate(30px, -30px) scale(1.05); }
+      66%       { transform: translate(-20px, 20px) scale(0.95); }
+    }
+
+    /* Grid lines */
+    .grid {
+      position: fixed; inset: 0; z-index: 0;
+      background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    .card {
+      position: relative; z-index: 10;
+      width: 420px;
+      background: rgba(255,255,255,0.04);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 24px;
+      padding: 48px 40px;
+      box-shadow: 0 32px 64px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.08);
+      animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) forwards;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .logo {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 32px;
+    }
+    .logo-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; box-shadow: 0 4px 15px rgba(99,102,241,0.4);
+    }
+    .logo-text { font-size: 20px; font-weight: 700; color: #fff; letter-spacing: -0.5px; }
+    .logo-text span { color: #6366f1; }
+
+    h1 { font-size: 26px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+    .subtitle { font-size: 14px; color: rgba(255,255,255,0.45); margin-bottom: 32px; }
+
+    .field { margin-bottom: 20px; }
+    label { display: block; font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.6); margin-bottom: 8px; }
+
+    .input-wrap { position: relative; }
+    .input-wrap svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); opacity: 0.4; pointer-events: none; }
+
+    input[type="email"], input[type="password"] {
+      width: 100%; padding: 13px 14px 13px 42px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      color: #fff; font-size: 14px; font-family: 'Inter', sans-serif;
+      outline: none; transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+    input:focus {
+      border-color: #6366f1;
+      background: rgba(99,102,241,0.08);
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+    }
+    input::placeholder { color: rgba(255,255,255,0.25); }
+
+    .hint { font-size: 12px; color: rgba(255,255,255,0.3); margin-top: 6px; }
+    .hint a { color: #6366f1; text-decoration: none; }
+
+    .btn {
+      width: 100%; padding: 14px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #fff; font-size: 15px; font-weight: 600;
+      border: none; border-radius: 12px; cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+      box-shadow: 0 4px 20px rgba(99,102,241,0.4);
+      margin-top: 4px; letter-spacing: 0.3px;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(99,102,241,0.5); }
+    .btn:active { transform: translateY(0); }
+
+    .error {
+      background: rgba(239,68,68,0.12);
+      border: 1px solid rgba(239,68,68,0.3);
+      color: #fca5a5; font-size: 13px;
+      padding: 10px 14px; border-radius: 10px; margin-bottom: 20px;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    .divider { display: flex; align-items: center; gap: 12px; margin: 24px 0; }
+    .divider hr { flex: 1; border: none; border-top: 1px solid rgba(255,255,255,0.08); }
+    .divider span { font-size: 12px; color: rgba(255,255,255,0.25); }
+
+    .info-box {
+      background: rgba(99,102,241,0.08);
+      border: 1px solid rgba(99,102,241,0.2);
+      border-radius: 12px; padding: 14px;
+      font-size: 12px; color: rgba(255,255,255,0.5); line-height: 1.6;
+    }
+    .info-box strong { color: rgba(255,255,255,0.7); display: block; margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <div class="bg">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+  </div>
+  <div class="grid"></div>
+
+  <div class="card">
+    <div class="logo">
+      <div class="logo-icon">✉</div>
+      <div class="logo-text">G<span>2W</span></div>
+    </div>
+
+    <h1>Welcome back</h1>
+    <p class="subtitle">Sign in with your Gmail credentials</p>
+
+    {% if error %}
+    <div class="error">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+      {{ error }}
+    </div>
+    {% endif %}
+
+    <form action="/login" method="POST">
+      <div class="field">
+        <label for="sender_email">Gmail Address</label>
+        <div class="input-wrap">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="white"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          <input type="email" id="sender_email" name="sender_email" placeholder="you@gmail.com" required />
+        </div>
+      </div>
+      <div class="field">
+        <label for="sender_password">App Password</label>
+        <div class="input-wrap">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="white"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          <input type="password" id="sender_password" name="sender_password" placeholder="xxxx xxxx xxxx xxxx" required />
+        </div>
+        <p class="hint">Use a <a href="https://myaccount.google.com/apppasswords" target="_blank">Google App Password</a>, not your regular password.</p>
+      </div>
+      <button type="submit" class="btn">Sign In →</button>
+    </form>
+
+    <div class="divider"><hr /><span>Note</span><hr /></div>
+    <div class="info-box">
+      <strong>⚙ Gmail IMAP must be enabled</strong>
+      Go to Gmail Settings → See all settings → Forwarding and POP/IMAP → Enable IMAP.
+    </div>
+  </div>
+</body>
+</html>
